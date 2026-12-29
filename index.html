@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NetStream - Clone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #e50914;
+            --bg-dark: #141414;
+            --bg-card: #1f1f1f;
+            --text-light: #ffffff;
+            --text-gray: #b3b3b3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            padding-bottom: 70px; /* مساحة للشريط السفلي */
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            z-index: 100;
+            transition: background 0.3s ease;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.😎 0%, transparent 100%);
+        }
+
+        header.scrolled {
+            background-color: #000000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.7);
+        }
+
+        .logo {
+            color: var(--primary);
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .header-icons i {
+            font-size: 18px;
+            margin-right: 15px;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        /* Search Box */
+        .search-container {
+            display: none;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            padding: 10px 20px;
+            background: #000;
+            z-index: 99;
+        }
+
+        .search-container.active {
+            display: block;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: 1px solid #333;
+            background: #222;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+
+        /* Hero Banner */
+        .hero {
+            position: relative;
+            height: 65vh;
+            width: 100%;
+            background-image: linear-gradient(to top, var(--bg-dark) 5%, transparent 40%, rgba(0,0,0,0.6) 100%),
+                              url('https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=1000&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .hero-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+        }
+
+        .hero-tags {
+            font-size: 13px;
+            color: var(--text-gray);
+            margin-bottom: 15px;
+        }
+
+        .hero-tags span {
+            margin: 0 5px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-play {
+            background-color: var(--text-light);
+            color: #000;
+        }
+
+        .btn-info {
+            background-color: rgba(109, 109, 110, 0.7);
+            color: var(--text-light);
+        }
+
+        /* Rows & Sliders */
+        .row {
+            margin-top: 25px;
+            padding-right: 15px;
+        }
+
+        .row-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .row-posters {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding-bottom: 10px;
+            scroll-behavior: smooth;
+        }
+
+        /* إخفاء scrollbar */
+        .row-posters::-webkit-scrollbar {
+            display: none;
+        }
+
+        .poster {
+            min-width: 115px;
+            height: 165px;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s;
+            background-color: var(--bg-card);
+        }
+
+        .poster:active {
+            transform: scale(0.95);
+        }
+
+        .poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .poster-large {
+            min-width: 150px;
+            height: 220px;
+        }
+
+        /* Modal Player */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .video-wrapper {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            height: 100%;
+        }
+
+        .modal-info {
+            padding: 15px;
+        }
+
+        .modal-info h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .modal-info p {
+            font-size: 14px;
+            color: var(--text-gray);
+            line-height: 1.5;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background-color: #121212;
+            border-top: 1px solid #282828;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-gray);
+            font-size: 11px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .nav-item.active {
+            color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header id="header">
+        <div class="logo">NETSTREAM</div>
+        <div class="header-icons">
+            <i class="fas fa-search" onclick="toggleSearch()"></i>
+            <i class="fas fa-user-circle"></i>
+        </div>
+    </header>
+
+    <!-- Search Input -->
+    <div class="search-container" id="searchContainer">
+        <input type="text" id="searchInput" placeholder="قلب على فيلم أو مسلسل..." onkeyup="filterMovies()">
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1 class="hero-title">الظل الأخير</h1>
+        <div class="hero-tags">
+            <span>أكشن</span> • <span>إثارة</span> • <span>خيال علمي</span> • <span>2026</span>
+        </div>
+        <div class="hero-buttons">
+            <button class="btn btn-play" onclick="openMovie('الظل الأخير', 'قصة مشوقة كتجمع بين الأكشن والغموض فمدينة مستقبلية، فين البطل كيقلب على الحقيقة.', 'https://www.w3schools.com/html/mov_bbb.mp4')">
+                <i class="fas fa-play"></i> تشغيل
+            </button>
+            <button class="btn btn-info" onclick="openMovie('الظل الأخير', 'قصة مشوقة كتجمع بين الأكشن والغموض فمدينة مستقبلية، فين البطل كيقلب على الحقيقة.', 'https://www.w3schools.com/html/mov_bbb.mp4')">
+                <i class="fas fa-info-circle"></i> معلومات
+            </button>
+        </div>
+    </section>
+
+    <!-- Movies Rows -->
+    <div id="moviesContainer">
+        <!-- سيتم ملؤها بواسطة JavaScript -->
+    </div>
+
+    <!-- Modal Video Player -->
+    <div class="modal" id="movieModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+            <div class="video-wrapper">
+                <video id="modalVideo" controls playsinline>
+                    <source src="" type="video/mp4">
+                    المتصفح لا يدعم تشغيل الفيديو.
+                </video>
+            </div>
+            <div class="modal-info">
+                <h2 id="modalTitle">عنوان الفيلم</h2>
+                <p id="modalDesc">وصف الفيلم هنا...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+        <div class="nav-item active">
+            <i class="fas fa-home"></i>
+            <span>الرئيسية</span>
+        </div>
+        <div class="nav-item" onclick="toggleSearch()">
+            <i class="fas fa-search"></i>
+            <span>البحث</span>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-download"></i>
+            <span>التحميلات</span>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-bars"></i>
+            <span>المزيد</span>
+        </div>
+    </nav>
+
+    <script>
+        // بيانات تجريبية للأفلام (تقدر تبدل الصور وروابط الفيديوهات باللي بغيتي)
+        const categories = [
+            {
+                title: "الأكثر مشاهدة هاد الأسبوع",
+                large: true,
+                items: [
+                    { title: "رحلة للمجهول", desc: "مغامرة ففضاء بعيد مع طاقم مستكشفين.", img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=400&q=80", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+                    { title: "ليل المدينة", desc: "جريمة غامضة كتوقع فوسط الليل.", img: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=400&q=80", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+                    { title: "الأمل الأخير", desc: "فيلم درامي إنساني مؤثر بزاف.", img: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=400&q=80", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+                    { title: "سر الصحراء", desc: "رحلة البحث عن كنز قديم وسط الرمال.", img: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?auto=format&fit=crop&w=400&q=80", video: "https://www.w3schools.com/html/mov_bbb.mp4" }
+                ]
+            },
+            {
+                title: "أفلام أكشن وإثارة",
+                large: false,
+                items: [
+                    { title: "السرعة القصوى", desc: "سباقات سيارات ومطاردات مشوقة.", img: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=400&q=80", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+                    { title: "المقاتل", desc: "قصة بطل كيدافع على العدالة.", img: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=400&q=80", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+                    { title: "شفرة الصمت", desc: "مهمة سرية لتفكيك شبكة خطيرة.", img: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=400&q=80", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+                    { title: "النهاية", desc: "صراع من أجل البقاء.", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=80", video: "https://www.w3schools.com/html/mov_bbb.mp4" }
+                ]
+            },
+            {
+                title: "مسلسلات مقترحة ليك",
+                large: false,
+                items: [
+                    { title: "وراء الكواليس", desc: "مسلسل درامي كيحكي على عالم السينما.", img: "https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=400&q=80", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+                    { title: "البيت الكبير", desc: "أسرار عائلية كتبان مع مرور الوقت.", img: "https://images.unsplash.com/photo-1512149177596-f817c7ef5d4c?auto=format&fit=crop&w=400&q=80", video: "https://www.w3schools.com/html/mov_bbb.mp4" },
+                    { title: "محطة القطار", desc: "حكايات ناس مختلفين كتجمعهم محطة وحدة.", img: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=400&q=80", video: "https://www.w3schools.com/html/mov_bbb.mp4" }
+                ]
+            }
+        ];
+
+        const container = document.getElementById('moviesContainer');
+
+        function renderMovies(data) {
+            container.innerHTML = '';
+            data.forEach(cat => {
+                if (cat.items.length === 0) return;
+                const row = document.createElement('div');
+                row.className = 'row';
+                
+                const title = document.createElement('div');
+                title.className = 'row-title';
+                title.innerText = cat.title;
+                row.appendChild(title);
+
+                const postersDiv = document.createElement('div');
+                postersDiv.className = 'row-posters';
+
+                cat.items.forEach(movie => {
+                    const poster = document.createElement('div');
+                    poster.className = poster ${cat.large ? 'poster-large' : ''};
+                    poster.innerHTML = <img src="${movie.img}" alt="${movie.title}">;
+                    poster.onclick = () => openMovie(movie.title, movie.desc, movie.video);
+                    postersDiv.appendChild(poster);
+                });
+
+                row.appendChild(postersDiv);
+                container.appendChild(row);
+            });
+        }
+
+        // عرض الأفلام فالأول
+        renderMovies(categories);
+
+        // تغيير لون Header ملي كتهبط لتحت
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // إظهار/إخفاء البحث
+        function toggleSearch() {
+            const searchBox = document.getElementById('searchContainer');
+            searchBox.classList.toggle('active');
+            if (searchBox.classList.contains('active')) {
+                document.getElementById('searchInput').focus();
+            }
+        }
+
+        // فلترة الأفلام عند البحث
+        function filterMovies() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            if (!query) {
+                renderMovies(categories);
+                return;
+            }
+            const filtered = categories.map(cat => ({
+                ...cat,
+                items: cat.items.filter(m => m.title.toLowerCase().includes(query) || m.desc.toLowerCase().includes(query))
+            }));
+            renderMovies(filtered);
+        }
+
+        // فتح نافذة الفيديو
+        function openMovie(title, desc, videoUrl) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc;
+            const video = document.getElementById('modalVideo');
+            video.src = videoUrl;
+            document.getElementById('movieModal').classList.add('active');
+            video.play();
+        }
+
+        // إغلاق النافذة
+        function closeModal() {
+            const video = document.getElementById('modalVideo');
+            video.pause();
+            video.src = '';
+            document.getElementById('movieModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
